@@ -57,5 +57,10 @@
 <script>
   var bar = document.querySelector('.js-acc-bar');
   if (bar) { bar.style.width = bar.dataset.pct + '%'; }
+
+  // Completion fanfare. Note: browser autoplay policy means this only
+  // plays if the user has already interacted with the page (they have —
+  // they clicked through the quiz to get here).
+  if (typeof SFX !== 'undefined') { SFX.fanfare(); }
 </script>
 {% endblock %}

@@ -74,6 +74,10 @@
 
     const index = parseInt(btn.dataset.index, 10);
 
+    // Play a click blip — also satisfies the browser autoplay policy
+    // by ensuring the AudioContext is created inside a user gesture.
+    if (typeof SFX !== 'undefined') SFX.click();
+
     // Visually highlight the selected button
     document.querySelectorAll('.option-btn').forEach(function(b) {
       b.style.borderColor = '#dee2e6';

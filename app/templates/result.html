@@ -107,11 +107,26 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<span id="resultMeta" data-correct="{{ 'true' if is_correct else 'false' }}" hidden></span>
+<span id="resultMeta"
+      data-correct="{{ 'true' if is_correct else 'false' }}"
+      data-badges="{{ 'true' if badges_earned else 'false' }}"
+      hidden></span>
 <script>
-  // XP pop animation on correct answer — read from data attribute, not Jinja in JS.
-  if (document.getElementById('resultMeta').dataset.correct === 'true') {
+  // Read flags from the data island (keeps Jinja out of executable JS).
+  var meta = document.getElementById('resultMeta');
+  var wasCorrect = meta.dataset.correct === 'true';
+  var gotBadge   = meta.dataset.badges === 'true';
+
+  // XP pop animation on correct answer.
+  if (wasCorrect) {
     document.getElementById('xpAnim').classList.add('xp-pop');
+  }
+
+  // Sound effects: badge fanfare overrides the plain correct chime.
+  if (typeof SFX !== 'undefined') {
+    if (gotBadge)      { SFX.badge(); }
+    else if (wasCorrect) { SFX.correct(); }
+    else               { SFX.wrong(); }
   }
 </script>
 {% endblock %}

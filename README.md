@@ -47,6 +47,13 @@ Five modules sourced directly from `HealthcareDomainTraining.pptx`:
 - **5 levels** (Beginner → Healthcare Master) based on cumulative XP
 - **8 badges**: Bronze (5 correct), Silver (20), Gold (40), plus one completion badge per module
 
+### Sound Effects
+- Synthesized in-browser via the Web Audio API (`static/sfx.js`) — no audio files, works offline
+- **Click** on option select, **chime** on correct, **buzz** on wrong, **arpeggio** on badge earned, **fanfare** on module complete
+- Badge sound takes priority over the correct-answer chime on the result page
+- Navbar mute toggle (speaker icon); preference persisted in `localStorage` (`hq_muted`)
+- AudioContext is created lazily inside a user gesture to satisfy browser autoplay policy
+
 ### Analytics Dashboard
 - XP progress bar toward next level
 - **Bar chart** — accuracy % per module (Chart.js)
@@ -71,6 +78,7 @@ Five modules sourced directly from `HealthcareDomainTraining.pptx`:
 | Styling | Bootstrap 5.3 + Bootstrap Icons | Responsive out of the box |
 | Charts | Chart.js 4.4 | Two chart types, CDN, no npm required |
 | Session | HTTP cookie (8-hour) | Simple name-based identity, no passwords |
+| Audio | Web Audio API (vanilla JS) | Synthesized SFX, no asset files or libraries |
 
 No React. No cloud. No Docker. Runs entirely on localhost inside VDAAS.
 
@@ -100,8 +108,12 @@ Healthcare-Quest/
 ├── data/
 │   ├── questions.json         # 30 questions, 5 modules (source of truth)
 │   └── healthcare_quest.db    # SQLite DB (auto-created on first run)
+├── static/
+│   └── sfx.js                 # Web Audio sound effects + mute state
 ├── docs/
-│   └── HealthcareDomainTraining.pptx
+│   ├── HealthcareDomainTraining.pptx
+│   ├── ANSWERKEY.md           # Answers + explanations for all 30 questions
+│   └── MVP_plan.md            # Original weekend build plan
 ├── requirements.txt
 └── README.md
 ```
@@ -219,13 +231,21 @@ Engine  System  Analytics
 
 ---
 
+## Known Limitations
+
+- **Gold badge is unreachable.** Each question is served only once per user (`/quiz/{module_id}` excludes already-answered IDs), so the maximum is 30 correct answers — below the 40 required for Gold. Fix by adding ≥10 questions, lowering the threshold, or enabling retry mode.
+- **Module badges are all-or-nothing on the first try.** One wrong answer in a module means the 6-correct threshold can never be met, since that question is not re-served.
+- **Sound needs a prior interaction.** The module-complete fanfare relies on the user having already clicked on the page (browser autoplay policy); this holds in normal flow.
+
+---
+
 ## Future Enhancements
 
 - **AI-generated questions** — feed the PPT into an LLM to auto-generate and validate new questions
 - **Personalized learning path** — serve questions in difficulty order based on individual accuracy
 - **Team competitions** — group leaderboards for onboarding cohorts
 - **Training effectiveness analytics** — manager view showing team-level accuracy trends over time
-- **Question retry mode** — re-serve only the questions a user got wrong
+- **Question retry mode** — re-serve only the questions a user got wrong (also unblocks Gold and module badges — see Known Limitations)
 
 ---
 
