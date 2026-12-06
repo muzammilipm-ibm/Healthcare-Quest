@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Healthcare Quest{% endblock %}
+
+<!--
+  CHART.JS LEARNING NOTES
+  ========================
+  Chart.js is a JavaScript charting library. The core idea is:
+
+  1. You put a <canvas> element in your HTML — this is the drawing surface.
+  2. You create a `new Chart(canvas, config)` in JavaScript.
+  3. The config object has 3 required keys:
+       type   → the chart type: 'bar', 'doughnut', 'line', 'pie', 'radar', etc.
+       data   → the actual numbers + labels + colors
+       options → appearance settings (titles, axes, tooltips, animations, etc.)
+
+  We use two charts here:
+    - A BAR chart   → shows accuracy per module (grouped by module name)
+    - A DOUGHNUT chart → shows overall correct vs incorrect split
+
+  You'll see `// CHART.JS:` comments throughout to explain each part.
+-->
+
+{% block extra_head %}
+<!-- Load Chart.js from CDN — this is the only JS library we need for charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stats summary row ───────────────────────────────────────────────────── -->
+<h2 class="fw-bold mb-4">My Dashboard 📊</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-1 fw-bold text-primary">{{ user.xp }}</div>
+      <div class="text-muted small">Total XP</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-1 fw-bold text-success">{{ total_correct }}</div>
+      <div class="text-muted small">Correct Answers</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-1 fw-bold text-warning">{{ user.level }}</div>
+      <div class="text-muted small">Current Level</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-1 fw-bold text-danger">{{ overall_accuracy }}%</div>
+      <div class="text-muted small">Overall Accuracy</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── XP progress bar toward next level ─────────────────────────────────── -->
+{% if next_level_xp %}
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between mb-1">
+      <span class="fw-semibold">Level {{ user.level }}</span>
+      <span class="text-muted small">{{ user.xp }} / {{ next_level_xp }} XP to Level {{ user.level + 1 }}</span>
+    </div>
+    <div class="progress" style="height:12px; border-radius:6px;">
+      <div
+        class="progress-bar bg-primary js-xp-bar"
+        role="progressbar"
+        data-pct="{{ xp_progress_pct }}"
+      ></div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning mb-4">
+  🌟 You have reached the maximum level — Healthcare Master!
+</div>
+{% endif %}
+
+<!-- ── Charts row ─────────────────────────────────────────────────────────── -->
+<div class="row g-4 mb-4">
+
+  <!-- BAR CHART: accuracy per module -->
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Accuracy by Module</h5>
+        <p class="text-muted small mb-3">
+          Shows your percentage of correct answers in each module.
+          Bars are colored by performance: green ≥70%, yellow ≥50%, red below 50%.
+        </p>
+
+        <!--
+          CHART.JS — SIZING EXPLAINED:
+          Chart.js with maintainAspectRatio: false sizes itself to its *container*.
+          If the container has no fixed height (e.g. height:100%), Chart.js and the
+          container enter a feedback loop — each tries to grow to fit the other —
+          causing infinite scroll.
+
+          The fix: wrap the <canvas> in a <div> with an explicit pixel height.
+          Chart.js reads that fixed height from the wrapper and stops growing.
+          The <canvas> itself needs no height attribute when the wrapper controls it.
+        -->
+        <div style="height:260px; position:relative;">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOUGHNUT CHART: correct vs incorrect -->
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Overall Accuracy</h5>
+        <p class="text-muted small mb-3">
+          Correct vs incorrect across all modules combined.
+        </p>
+
+        <!-- Same fixed-height wrapper pattern as the bar chart above. -->
+        <div style="height:260px; position:relative;">
+          <canvas id="donutChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Module details table ───────────────────────────────────────────────── -->
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3">Module Breakdown</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Module</th>
+            <th class="text-center">Attempted</th>
+            <th class="text-center">Correct</th>
+            <th class="text-center">Accuracy</th>
+            <th class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in module_stats %}
+          <tr>
+            <td class="fw-semibold">{{ m.name }}</td>
+            <td class="text-center">{{ m.attempted }} / {{ m.total }}</td>
+            <td class="text-center">{{ m.correct }}</td>
+            <td class="text-center">
+              <span class="badge
+                {% if m.accuracy >= 70 %}bg-success
+                {% elif m.accuracy >= 50 %}bg-warning text-dark
+                {% else %}bg-danger{% endif %}
+              ">{{ m.accuracy }}%</span>
+            </td>
+            <td class="text-center">
+              {% if m.completed %}
+                <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i>Done</span>
+              {% elif m.attempted > 0 %}
+                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>In Progress</span>
+              {% else %}
+                <span class="badge bg-secondary">Not Started</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── Badges section ─────────────────────────────────────────────────────── -->
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3">My Badges 🏅</h5>
+    {% if badges %}
+    <div class="row g-3">
+      {% for badge in badges %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <!--
+          Badge cards are plain HTML+CSS — no image files, no PDF generation.
+          The badge_type determines the CSS class (badge-bronze, badge-silver, etc.)
+          which controls border color and background via our base.html <style> block.
+        -->
+        <div class="badge-card badge-{{ badge.badge_type }}">
+          <div class="badge-icon">
+            {% if badge.badge_type == 'bronze' %}🥉
+            {% elif badge.badge_type == 'silver' %}🥈
+            {% elif badge.badge_type == 'gold' %}🥇
+            {% else %}🏅{% endif %}
+          </div>
+          <div class="fw-bold mt-1 small">{{ badge.badge_name }}</div>
+          <div class="text-muted" style="font-size:0.7rem;">
+            Earned {{ badge.earned_at[:10] }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-muted text-center py-3">
+      <i class="bi bi-award fs-1 d-block mb-2"></i>
+      No badges yet — answer 5 questions correctly to earn your first Bronze Badge!
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script type="application/json" id="chartData">
+{
+  "moduleLabels":   {{ module_stats | map(attribute='name')     | list | tojson }},
+  "moduleAccuracy": {{ module_stats | map(attribute='accuracy') | list | tojson }},
+  "totalCorrect":   {{ total_correct }},
+  "totalAttempted": {{ total_attempted }}
+}
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// CHART.JS TUTORIAL — READ THIS CAREFULLY
+// ══════════════════════════════════════════════════════════════════
+//
+// Chart.js works in 3 steps for every chart:
+//   1. Get the canvas element
+//   2. Prepare your data (labels + datasets)
+//   3. Call: new Chart(canvas, config)
+//
+// The config object always looks like:
+// {
+//   type: 'bar',         <- chart type string
+//   data: { ... },       <- your numbers
+//   options: { ... }     <- appearance and behavior
+// }
+//
+// ══════════════════════════════════════════════════════════════════
+// STEP 1: Read server data from the JSON data island above.
+//
+// DATA ISLAND PATTERN: We store Jinja-rendered values in a separate
+// <script type="application/json"> element (see above). Browsers treat
+// that tag as inert data, not code, so it never executes. The JS linter
+// also ignores it. We then read it here with JSON.parse().
+//
+// This keeps Jinja double-brace expressions out of executable JS blocks,
+// which eliminates false-positive linter errors in the editor.
+// ══════════════════════════════════════════════════════════════════
+
+const chartData      = JSON.parse(document.getElementById('chartData').textContent);
+const moduleLabels   = chartData.moduleLabels;
+const moduleAccuracy = chartData.moduleAccuracy;
+const totalCorrect   = chartData.totalCorrect;
+const totalAttempted = chartData.totalAttempted;
+const totalWrong     = totalAttempted - totalCorrect;
+
+// Apply XP progress bar width from data-pct attribute (avoids Jinja in style="").
+const xpBar = document.querySelector('.js-xp-bar');
+if (xpBar) { xpBar.style.width = xpBar.dataset.pct + '%'; }
+
+// Generate bar colors: green if >=70%, yellow if >=50%, red otherwise
+const barColors = moduleAccuracy.map(acc =>
+  acc >= 70 ? 'rgba(40,167,69,0.75)' :
+  acc >= 50 ? 'rgba(255,193,7,0.75)' :
+  acc > 0   ? 'rgba(220,53,69,0.75)' :
+              'rgba(200,200,200,0.5)'   // grey for unattempted modules
+);
+
+
+// ══════════════════════════════════════════════════════════════════
+// CHART 1: BAR CHART
+// ══════════════════════════════════════════════════════════════════
+
+// CHART.JS: `document.getElementById` gets the <canvas> we drew above.
+// `.getContext('2d')` tells Chart.js to use the 2D drawing API — always required.
+const barCtx = document.getElementById('barChart').getContext('2d');
+
+new Chart(barCtx, {
+
+  // ── type ──────────────────────────────────────────────────────
+  // 'bar' draws vertical bars. Use 'horizontalBar' for horizontal (older API).
+  type: 'bar',
+
+  // ── data ──────────────────────────────────────────────────────
+  data: {
+    // labels appear on the X-axis (one label per bar)
+    labels: moduleLabels,
+
+    // datasets is an ARRAY — you can have multiple sets of bars in one chart.
+    // We only need one (accuracy), but the array wrapper is always required.
+    datasets: [{
+      label: 'Accuracy %',         // appears in the legend and tooltip
+      data: moduleAccuracy,         // the actual values (one per label)
+      backgroundColor: barColors,  // fill color for each bar
+      borderColor: barColors.map(c => c.replace('0.75', '1')), // solid border
+      borderWidth: 2,
+      borderRadius: 6,             // rounded bar corners (Chart.js v3+)
+    }]
+  },
+
+  // ── options ───────────────────────────────────────────────────
+  options: {
+    responsive: true,
+    // maintainAspectRatio: false — tells Chart.js to fill its container's height
+    // rather than enforcing the default 2:1 width/height ratio.
+    // This is safe here because the parent <div> has a fixed pixel height (260px),
+    // which breaks the feedback loop that causes infinite scroll.
+    // The infinite scroll bug occurs when the container uses height:100% instead
+    // of a fixed value — Chart.js and the container grow each other indefinitely.
+    maintainAspectRatio: false,
+
+    plugins: {
+      legend: { display: false },  // we don't need the legend (only 1 dataset)
+
+      // Tooltip = the popup that appears when you hover a bar
+      tooltip: {
+        callbacks: {
+          // Format the tooltip value to show "72.5%" instead of just "72.5"
+          label: ctx => ` ${ctx.parsed.y}% accuracy`
+        }
+      }
+    },
+
+    scales: {
+      // Y-axis (vertical) configuration
+      y: {
+        min: 0,
+        max: 100,
+        ticks: {
+          // Append "%" to every y-axis tick label
+          callback: value => value + '%'
+        },
+        grid: {
+          color: 'rgba(0,0,0,0.05)'  // very faint grid lines
+        }
+      },
+      // X-axis (horizontal) — module names
+      x: {
+        grid: { display: false }   // hide vertical grid lines for cleaner look
+      }
+    }
+  }
+});
+
+
+// ══════════════════════════════════════════════════════════════════
+// CHART 2: DOUGHNUT CHART
+// ══════════════════════════════════════════════════════════════════
+
+const donutCtx = document.getElementById('donutChart').getContext('2d');
+
+new Chart(donutCtx, {
+
+  // ── type ──────────────────────────────────────────────────────
+  // 'doughnut' is a pie chart with a hole in the middle.
+  // Use 'pie' if you want no hole.
+  type: 'doughnut',
+
+  // ── data ──────────────────────────────────────────────────────
+  data: {
+    // One label per slice
+    labels: ['Correct', 'Incorrect'],
+
+    datasets: [{
+      // One value per slice — Chart.js calculates the angles automatically
+      data: [totalCorrect, totalWrong],
+
+      backgroundColor: [
+        'rgba(40,167,69,0.75)',   // green for correct
+        'rgba(220,53,69,0.75)',   // red for incorrect
+      ],
+      borderColor: ['#28a745', '#dc3545'],
+      borderWidth: 2,
+      hoverOffset: 8,  // slices expand slightly on hover for a nice effect
+    }]
+  },
+
+  // ── options ───────────────────────────────────────────────────
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,  // safe — parent wrapper has fixed 260px height
+    cutout: '65%',   // controls the size of the hole (65% = medium-sized hole)
+
+    plugins: {
+      legend: {
+        position: 'bottom',  // show labels below the chart
+        labels: {
+          padding: 16,
+          usePointStyle: true,  // round dots instead of rectangle swatches
+        }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+            const pct = total > 0 ? Math.round(ctx.parsed / total * 100) : 0;
+            return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+          }
+        }
+      }
+    }
+  }
+});
+</script>
+{% endblock %}

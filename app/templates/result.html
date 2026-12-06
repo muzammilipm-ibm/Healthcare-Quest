@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Result — Healthcare Quest{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Replaces conditional inline styles on option divs.
+     Using CSS classes keeps Jinja block tags out of style attributes,
+     which eliminates CSS linter false-positives in the editor. */
+  .option-correct { border-color: #28a745 !important; background: #f0fff4 !important; }
+  .option-wrong   { border-color: #dc3545 !important; background: #fff5f5 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+
+    <!-- Correct / Wrong banner -->
+    {% if is_correct %}
+    <div class="card border-0 mb-4" style="background: linear-gradient(135deg,#28a745,#20c997); color:#fff;">
+      <div class="card-body p-4 text-center">
+        <div style="font-size:3rem;">✅</div>
+        <h3 class="fw-bold mt-2 mb-1">Correct!</h3>
+        <p class="mb-0 fs-5">
+          <span class="xp-pop d-inline-block" id="xpAnim">+{{ xp_earned }} XP</span>
+          added to your score
+        </p>
+      </div>
+    </div>
+    {% else %}
+    <div class="card border-0 mb-4" style="background: linear-gradient(135deg,#dc3545,#e17055); color:#fff;">
+      <div class="card-body p-4 text-center">
+        <div style="font-size:3rem;">❌</div>
+        <h3 class="fw-bold mt-2 mb-1">Not quite!</h3>
+        <p class="mb-0">Keep going — every mistake is a learning moment.</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Question recap -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">{{ question.question }}</h5>
+
+        {% for option in question.options %}
+        <div
+          class="option-btn mb-2 d-flex align-items-center gap-2
+            {% if loop.index0 == question.answer %}option-correct
+            {% elif loop.index0 == selected and not is_correct %}option-wrong
+            {% endif %}"
+        >
+          {% if loop.index0 == question.answer %}
+            <i class="bi bi-check-circle-fill text-success"></i>
+          {% elif loop.index0 == selected and not is_correct %}
+            <i class="bi bi-x-circle-fill text-danger"></i>
+          {% else %}
+            <i class="bi bi-circle text-muted"></i>
+          {% endif %}
+          <span>{{ option }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Explanation -->
+    <div class="card mb-4 border-0" style="background:#f8f4ff; border-left:4px solid #6c63ff !important; border-left-width:4px;">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-2 text-purple" style="color:#6c63ff;">
+          <i class="bi bi-lightbulb-fill me-2"></i>Explanation
+        </h6>
+        <p class="mb-0">{{ question.explanation }}</p>
+      </div>
+    </div>
+
+    <!-- New badges earned -->
+    {% if badges_earned %}
+    <div class="card mb-4 border-warning">
+      <div class="card-body p-4 text-center">
+        <h5 class="fw-bold mb-3">🏅 New Badge{{ 's' if badges_earned|length > 1 else '' }} Earned!</h5>
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+          {% for badge in badges_earned %}
+          <div class="badge-card badge-module px-4 py-3">
+            <div class="badge-icon">🏅</div>
+            <div class="fw-bold mt-1">{{ badge }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Navigation -->
+    <div class="d-flex gap-3">
+      <a href="/quiz/{{ module.id }}" class="btn btn-primary flex-grow-1">
+        <i class="bi bi-arrow-right-circle me-1"></i>Next Question
+      </a>
+      <a href="/modules" class="btn btn-outline-secondary">
+        <i class="bi bi-grid me-1"></i>Modules
+      </a>
+      <a href="/dashboard" class="btn btn-outline-secondary">
+        <i class="bi bi-bar-chart me-1"></i>Dashboard
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<span id="resultMeta" data-correct="{{ 'true' if is_correct else 'false' }}" hidden></span>
+<script>
+  // XP pop animation on correct answer — read from data attribute, not Jinja in JS.
+  if (document.getElementById('resultMeta').dataset.correct === 'true') {
+    document.getElementById('xpAnim').classList.add('xp-pop');
+  }
+</script>
+{% endblock %}

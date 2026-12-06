@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Welcome — Healthcare Quest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 col-lg-5">
+
+    <!-- Hero card -->
+    <div class="card text-center p-5 mb-4">
+      <div style="font-size: 4rem;" class="mb-3">🏥</div>
+      <h1 class="fw-bold mb-1">Healthcare Quest</h1>
+      <p class="text-muted mb-4">
+        Transform healthcare training into an engaging, gamified learning experience.
+        Earn XP, unlock badges, and climb the leaderboard.
+      </p>
+
+      <form action="/start" method="post">
+        <div class="mb-3 text-start">
+          <label for="username" class="form-label fw-semibold">Enter your name to begin</label>
+          <input
+            type="text"
+            class="form-control form-control-lg"
+            id="username"
+            name="username"
+            placeholder="e.g. Alex Johnson"
+            required
+            autofocus
+          />
+          <div class="form-text">No password needed. Your progress is saved automatically.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">
+          <i class="bi bi-play-circle-fill me-2"></i>Start Learning
+        </button>
+      </form>
+    </div>
+
+    <!-- Feature chips -->
+    <div class="row g-2 text-center">
+      <div class="col-6">
+        <div class="card p-3">
+          <i class="bi bi-lightning-charge-fill text-warning fs-3"></i>
+          <div class="fw-semibold mt-1">XP System</div>
+          <small class="text-muted">Earn points for every correct answer</small>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card p-3">
+          <i class="bi bi-award-fill text-primary fs-3"></i>
+          <div class="fw-semibold mt-1">Badges</div>
+          <small class="text-muted">Bronze, Silver, Gold & module badges</small>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card p-3">
+          <i class="bi bi-bar-chart-fill text-success fs-3"></i>
+          <div class="fw-semibold mt-1">Analytics</div>
+          <small class="text-muted">Track accuracy per module</small>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="card p-3">
+          <i class="bi bi-trophy-fill text-danger fs-3"></i>
+          <div class="fw-semibold mt-1">Leaderboard</div>
+          <small class="text-muted">See how you rank vs teammates</small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

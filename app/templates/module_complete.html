@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Module Complete — Healthcare Quest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6 text-center">
+
+    <div class="card p-5 mb-4">
+      <div style="font-size:4rem;">🎉</div>
+      <h2 class="fw-bold mt-3 mb-1">Module Complete!</h2>
+      <h4 class="text-{{ module.color }} mb-3">{{ module.name }}</h4>
+      <p class="text-muted mb-4">
+        You answered <strong>{{ correct }}</strong> out of <strong>{{ total }}</strong> questions correctly.
+      </p>
+
+      {% set acc = (correct / total * 100)|round(0)|int if total > 0 else 0 %}
+      <div class="mb-4">
+        <div class="display-6 fw-bold
+          {% if acc >= 80 %}text-success
+          {% elif acc >= 60 %}text-warning
+          {% else %}text-danger{% endif %}
+        ">{{ acc }}% Accuracy</div>
+        <div class="progress mt-2" style="height:12px;border-radius:6px;">
+          <div
+            class="progress-bar bg-{{ module.color }} js-acc-bar"
+            role="progressbar"
+            data-pct="{{ acc }}"
+          ></div>
+        </div>
+      </div>
+
+      {% if acc == 100 %}
+      <div class="alert alert-success">Perfect score! You're a {{ module.name }} expert. 🌟</div>
+      {% elif acc >= 80 %}
+      <div class="alert alert-success">Great job! Well done on this module.</div>
+      {% elif acc >= 60 %}
+      <div class="alert alert-warning">Good effort! Try retaking to improve your score.</div>
+      {% else %}
+      <div class="alert alert-danger">Keep practicing — review the explanations and try again.</div>
+      {% endif %}
+
+      <div class="d-flex flex-column gap-2 mt-3">
+        <a href="/modules" class="btn btn-primary btn-lg">
+          <i class="bi bi-grid me-1"></i>Back to Modules
+        </a>
+        <a href="/dashboard" class="btn btn-outline-secondary">
+          <i class="bi bi-bar-chart me-1"></i>View My Dashboard
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  var bar = document.querySelector('.js-acc-bar');
+  if (bar) { bar.style.width = bar.dataset.pct + '%'; }
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — Healthcare Quest{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">🏆 Leaderboard</h2>
+  <a href="/modules" class="btn btn-outline-primary">
+    <i class="bi bi-play-circle me-1"></i>Keep Learning
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th class="ps-4">Rank</th>
+            <th>Learner</th>
+            <th class="text-center">XP</th>
+            <th class="text-center">Level</th>
+            <th class="text-center">Questions</th>
+            <th class="text-center">Accuracy</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in board %}
+          <tr {% if entry.is_me %}class="table-primary fw-bold"{% endif %}>
+
+            <!-- Rank with medal for top 3 -->
+            <td class="ps-4">
+              {% if entry.rank == 1 %}
+                <span class="fs-5">🥇</span>
+              {% elif entry.rank == 2 %}
+                <span class="fs-5">🥈</span>
+              {% elif entry.rank == 3 %}
+                <span class="fs-5">🥉</span>
+              {% else %}
+                <span class="text-muted">#{{ entry.rank }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Username with "You" indicator -->
+            <td>
+              {{ entry.username }}
+              {% if entry.is_me %}
+                <span class="badge bg-primary ms-1">You</span>
+              {% endif %}
+            </td>
+
+            <!-- XP -->
+            <td class="text-center">
+              <span class="xp-pill">{{ entry.xp }}</span>
+            </td>
+
+            <!-- Level -->
+            <td class="text-center">
+              <span class="level-pill">{{ entry.level }}</span>
+            </td>
+
+            <!-- Questions attempted -->
+            <td class="text-center text-muted">{{ entry.attempted }}</td>
+
+            <!-- Accuracy -->
+            <td class="text-center">
+              {% if entry.attempted > 0 %}
+              <span class="badge
+                {% if entry.accuracy >= 70 %}bg-success
+                {% elif entry.accuracy >= 50 %}bg-warning text-dark
+                {% else %}bg-danger{% endif %}
+              ">{{ entry.accuracy }}%</span>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              No learners yet. Be the first!
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

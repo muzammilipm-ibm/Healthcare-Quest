@@ -1,0 +1,452 @@
+[
+  {
+    "id": 1,
+    "module": "Healthcare Foundations",
+    "module_id": "foundations",
+    "question": "What is the basic principle on which insurance works?",
+    "options": [
+      "Profit maximization",
+      "Risk-sharing across a large group",
+      "Individual savings accounts",
+      "Government subsidies"
+    ],
+    "answer": 1,
+    "difficulty": "Easy",
+    "explanation": "Insurance works on the principle of risk-sharing. A large group of people exposed to similar risks pool their premiums, and losses of the few are covered from this pool."
+  },
+  {
+    "id": 2,
+    "module": "Healthcare Foundations",
+    "module_id": "foundations",
+    "question": "Which of the following is NOT one of the five necessary conditions for insurance to operate successfully?",
+    "options": [
+      "Uncertainty of Loss",
+      "Measurability of Loss",
+      "Guaranteed profit for the insurer",
+      "Equitable sharing"
+    ],
+    "answer": 2,
+    "difficulty": "Medium",
+    "explanation": "The five conditions are: Uncertainty of Loss, Measurability of Loss, Large number of insured, Significant size of potential loss, and Equitable sharing. Guaranteed profit is not a condition."
+  },
+  {
+    "id": 3,
+    "module": "Healthcare Foundations",
+    "module_id": "foundations",
+    "question": "Who are 'Producers' in the healthcare insurance ecosystem?",
+    "options": [
+      "Physicians and hospitals",
+      "Health insurance firms",
+      "Agents, Brokers, and Sales Executives",
+      "Government agencies"
+    ],
+    "answer": 2,
+    "difficulty": "Easy",
+    "explanation": "Producers are Agents, Brokers, and Sales Executives who sell and service health insurance plans on behalf of payers."
+  },
+  {
+    "id": 4,
+    "module": "Healthcare Foundations",
+    "module_id": "foundations",
+    "question": "What does 'Covered Lives' refer to in health insurance?",
+    "options": [
+      "Only the primary policyholder",
+      "Members and their dependants",
+      "All citizens in a state",
+      "Only employees in a group plan"
+    ],
+    "answer": 1,
+    "difficulty": "Easy",
+    "explanation": "Covered Lives refers to Members and their dependants — anyone who is covered under the insurance policy."
+  },
+  {
+    "id": 5,
+    "module": "Healthcare Foundations",
+    "module_id": "foundations",
+    "question": "What is an Explanation of Benefits (EOB)?",
+    "options": [
+      "A bill sent by the hospital to the patient",
+      "A statement from the insurer showing benefits payable, deductible, co-pay, and co-insurance",
+      "A government form for Medicare enrollment",
+      "A provider's credential verification document"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "An EOB is a statement from your insurance carrier explaining the benefits payable under your plan, including the insurance payment and the patient's share (deductible, co-pay, co-insurance)."
+  },
+  {
+    "id": 6,
+    "module": "Healthcare Foundations",
+    "module_id": "foundations",
+    "question": "Which year did Blue Cross Plans for hospital reimbursement first emerge?",
+    "options": [
+      "1910",
+      "1929",
+      "1939",
+      "1945"
+    ],
+    "answer": 1,
+    "difficulty": "Hard",
+    "explanation": "Blue Cross Plans for hospital reimbursement emerged in 1929. Blue Shield Plans for physician reimbursement came later, in 1939."
+  },
+  {
+    "id": 7,
+    "module": "Managed Care Plans",
+    "module_id": "managed_care",
+    "question": "In an HMO, care is coordinated through which primary point of contact?",
+    "options": [
+      "A specialist of the patient's choice",
+      "The insurance company directly",
+      "The Primary Care Physician (PCP)",
+      "An employer-appointed case manager"
+    ],
+    "answer": 2,
+    "difficulty": "Easy",
+    "explanation": "In an HMO (Health Maintenance Organization), all care is coordinated through the Primary Care Physician (PCP), who manages referrals to specialists."
+  },
+  {
+    "id": 8,
+    "module": "Managed Care Plans",
+    "module_id": "managed_care",
+    "question": "Which plan type offers two benefit levels — lower costs within a preferred provider network, and higher out-of-pocket costs outside it — without requiring a PCP referral?",
+    "options": [
+      "HMO",
+      "Traditional Indemnity",
+      "POS",
+      "PPO"
+    ],
+    "answer": 3,
+    "difficulty": "Medium",
+    "explanation": "A PPO (Preferred Provider Organization) offers two benefit tiers: network providers at discounted rates and non-network providers at higher costs. No PCP referral is required."
+  },
+  {
+    "id": 9,
+    "module": "Managed Care Plans",
+    "module_id": "managed_care",
+    "question": "What is a POS (Point-of-Service) plan best described as?",
+    "options": [
+      "A purely government-funded plan",
+      "A hybrid of HMO and PPO",
+      "A plan covering only outpatient care",
+      "A plan with no network requirements"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "A POS plan is a hybrid of HMO and PPO. It requires a PCP like an HMO for in-network care, but allows members to go out-of-network at higher costs, like a PPO."
+  },
+  {
+    "id": 10,
+    "module": "Managed Care Plans",
+    "module_id": "managed_care",
+    "question": "Which government-sponsored plan specifically covers military personnel and their families?",
+    "options": [
+      "Medicare",
+      "Medicaid",
+      "SCHIP",
+      "Tricare"
+    ],
+    "answer": 3,
+    "difficulty": "Easy",
+    "explanation": "Tricare is the government-sponsored health plan for military personnel and their families. Medicare covers seniors (65+), Medicaid covers low-income individuals, and SCHIP covers children."
+  },
+  {
+    "id": 11,
+    "module": "Managed Care Plans",
+    "module_id": "managed_care",
+    "question": "In a Three-Tier pharmacy benefit plan, which drug type carries the HIGHEST copayment?",
+    "options": [
+      "Generic drugs",
+      "Branded drugs",
+      "Non-formulary drugs",
+      "All tiers have the same copayment"
+    ],
+    "answer": 2,
+    "difficulty": "Medium",
+    "explanation": "In a three-tier plan: Generic drugs = lowest copay, Branded drugs = medium copay, Non-formulary drugs = highest copay."
+  },
+  {
+    "id": 12,
+    "module": "Managed Care Plans",
+    "module_id": "managed_care",
+    "question": "What does 'Capitation' mean in provider contracting?",
+    "options": [
+      "A fixed fee per procedure performed",
+      "A percentage of billed charges paid to the provider",
+      "A fixed income paid per member per month regardless of visits",
+      "A bonus paid for quality outcomes"
+    ],
+    "answer": 2,
+    "difficulty": "Hard",
+    "explanation": "Capitation is a payment model where the provider receives a fixed amount per member per month (PMPM), regardless of how many times the member actually visits."
+  },
+  {
+    "id": 13,
+    "module": "Claims & Cost Sharing",
+    "module_id": "claims",
+    "question": "What is a 'deductible' in health insurance?",
+    "options": [
+      "A monthly premium payment",
+      "The percentage of costs shared with the insurer",
+      "The annual minimum out-of-pocket expense a member must pay before coverage kicks in",
+      "A fixed dollar amount paid per doctor visit"
+    ],
+    "answer": 2,
+    "difficulty": "Easy",
+    "explanation": "A deductible is the annual minimum amount a member must pay out-of-pocket before the insurance plan begins covering costs."
+  },
+  {
+    "id": 14,
+    "module": "Claims & Cost Sharing",
+    "module_id": "claims",
+    "question": "What does 'Coinsurance' mean?",
+    "options": [
+      "A fixed dollar amount paid per visit",
+      "The percentage of medical expenses an insured must pay for covered services",
+      "The annual cap on insurance payouts",
+      "A second insurance policy held simultaneously"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "Coinsurance is the percentage of medical costs the insured must pay after the deductible is met. For example, 20% coinsurance means you pay 20% and the insurer pays 80%."
+  },
+  {
+    "id": 15,
+    "module": "Claims & Cost Sharing",
+    "module_id": "claims",
+    "question": "What is the purpose of Coordination of Benefits (COB)?",
+    "options": [
+      "To ensure a patient sees only one provider",
+      "To avoid duplicate benefits when a person is covered by two or more plans",
+      "To calculate premium discounts for healthy members",
+      "To coordinate hospital admissions"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "COB (Coordination of Benefits) prevents duplicate payment when a member is covered by multiple plans — it determines which plan pays first (primary) and which pays second (secondary)."
+  },
+  {
+    "id": 16,
+    "module": "Claims & Cost Sharing",
+    "module_id": "claims",
+    "question": "In the scenario from the training material: a dermatologist submits a $3,000 bill but the usual and customary charge is $2,500. How much does the payer pay the specialist?",
+    "options": [
+      "$3,000 (the full billed amount)",
+      "$2,500 (usual and customary charge)",
+      "$2,000 (after 20% coinsurance)",
+      "$1,500 (after deductible)"
+    ],
+    "answer": 1,
+    "difficulty": "Hard",
+    "explanation": "Payers reimburse based on 'usual and customary' charges — not the billed amount. So the payer pays $2,500, not the $3,000 billed by the specialist."
+  },
+  {
+    "id": 17,
+    "module": "Claims & Cost Sharing",
+    "module_id": "claims",
+    "question": "What does 'Maximum Out-of-Pocket' refer to?",
+    "options": [
+      "The most a provider can charge per visit",
+      "The maximum premium an employer can pay",
+      "The largest amount a member is responsible for in one calendar year",
+      "The highest deductible allowed by law"
+    ],
+    "answer": 2,
+    "difficulty": "Easy",
+    "explanation": "Maximum Out-of-Pocket is the annual cap on what a member pays. Once reached, the insurer covers 100% of covered costs for the remainder of the year."
+  },
+  {
+    "id": 18,
+    "module": "Claims & Cost Sharing",
+    "module_id": "claims",
+    "question": "What is a Clearinghouse in healthcare EDI?",
+    "options": [
+      "A government payment center",
+      "A public/private entity that converts provider data into the correct format for each health plan",
+      "A pharmacy that dispenses generic drugs",
+      "An accreditation body for hospitals"
+    ],
+    "answer": 1,
+    "difficulty": "Hard",
+    "explanation": "A Clearinghouse converts provider data (claims, etc.) into the correct EDI format required by each health plan — and vice versa, translating plan data back into provider-readable format."
+  },
+  {
+    "id": 19,
+    "module": "HIPAA & Compliance",
+    "module_id": "hipaa",
+    "question": "What does HIPAA stand for?",
+    "options": [
+      "Health Information Privacy and Accountability Act",
+      "Health Insurance Portability and Accountability Act",
+      "Healthcare Integrated Payment and Administration Act",
+      "Hospital Insurance Plan Alignment Act"
+    ],
+    "answer": 1,
+    "difficulty": "Easy",
+    "explanation": "HIPAA stands for Health Insurance Portability and Accountability Act. It governs insurance portability, privacy, security, EDI standards, and administrative simplification."
+  },
+  {
+    "id": 20,
+    "module": "HIPAA & Compliance",
+    "module_id": "hipaa",
+    "question": "Under HIPAA Title I, for how long can a preexisting condition exclusion be imposed after a member's enrollment date?",
+    "options": [
+      "6 months",
+      "12 months (18 months for late enrollees)",
+      "24 months",
+      "36 months"
+    ],
+    "answer": 1,
+    "difficulty": "Hard",
+    "explanation": "HIPAA Title I limits preexisting condition exclusions to no more than 12 months after enrollment (or 18 months for late enrollees), and credits prior coverage to reduce this period."
+  },
+  {
+    "id": 21,
+    "module": "HIPAA & Compliance",
+    "module_id": "hipaa",
+    "question": "Which HIPAA title deals with Administrative Simplification, including EDI standards and privacy regulations?",
+    "options": [
+      "Title I",
+      "Title II",
+      "Title III",
+      "Title IV"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "HIPAA Title II covers Administrative Simplification — including EDI transaction standards, privacy rules, and security regulations for protected health information."
+  },
+  {
+    "id": 22,
+    "module": "HIPAA & Compliance",
+    "module_id": "hipaa",
+    "question": "What does COBRA allow employees to do after a qualifying event such as job loss?",
+    "options": [
+      "Enroll in Medicare immediately regardless of age",
+      "Continue their group health insurance coverage for a period of time",
+      "Receive free health coverage from the government",
+      "Transfer their coverage to a family member's employer"
+    ],
+    "answer": 1,
+    "difficulty": "Easy",
+    "explanation": "COBRA (Consolidated Omnibus Budget Reconciliation Act) allows employees who experience a qualifying event (job loss, divorce, etc.) to continue their group health coverage for up to 18 months (or 36 months for dependants in some cases)."
+  },
+  {
+    "id": 23,
+    "module": "HIPAA & Compliance",
+    "module_id": "hipaa",
+    "question": "Under COBRA, what is the maximum additional administrative fee a plan administrator may charge the member?",
+    "options": [
+      "1%",
+      "2%",
+      "5%",
+      "10%"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "COBRA allows the plan administrator to add an administrative fee of up to 2% of the cost of the plan on top of the premium the member must pay."
+  },
+  {
+    "id": 24,
+    "module": "HIPAA & Compliance",
+    "module_id": "hipaa",
+    "question": "Which law prohibits physicians from referring patients to another agency in which the physician has a financial interest?",
+    "options": [
+      "Sherman Antitrust Act",
+      "ERISA",
+      "Stark's Law (Ethics in Patient Referral Act)",
+      "McCarran Ferguson Act"
+    ],
+    "answer": 2,
+    "difficulty": "Hard",
+    "explanation": "Stark's Law (the Ethics in Patient Referral Act, 1989) guards against anti-trust activities by prohibiting physicians from referring patients to entities in which they hold a financial interest."
+  },
+  {
+    "id": 25,
+    "module": "Quality & Operations",
+    "module_id": "quality",
+    "question": "What percentage of healthcare costs are considered avoidable according to utilization management data?",
+    "options": [
+      "30%",
+      "50%",
+      "70%",
+      "90%"
+    ],
+    "answer": 2,
+    "difficulty": "Hard",
+    "explanation": "According to utilization management data, 70% of healthcare costs and 12% of hospitalizations are avoidable through preventive care and wellness programs."
+  },
+  {
+    "id": 26,
+    "module": "Quality & Operations",
+    "module_id": "quality",
+    "question": "What is the role of a 'Case Manager' assigned by a payer?",
+    "options": [
+      "To sell insurance plans to new members",
+      "To process and adjudicate claims faster",
+      "To coordinate care for members with complex/special healthcare needs",
+      "To perform audits on provider billing"
+    ],
+    "answer": 2,
+    "difficulty": "Medium",
+    "explanation": "A Case Manager is assigned to plan members with special healthcare needs to coordinate and monitor their care, acting as a single point of contact across all specialists and providers involved."
+  },
+  {
+    "id": 27,
+    "module": "Quality & Operations",
+    "module_id": "quality",
+    "question": "Which accreditation body produces the HEDIS (Health Plan Employer Data and Information Set) framework?",
+    "options": [
+      "JCAHO",
+      "NCQA",
+      "URAC",
+      "AHRQ"
+    ],
+    "answer": 1,
+    "difficulty": "Hard",
+    "explanation": "HEDIS is produced by the NCQA (National Committee for Quality Assurance). It is used to measure health plan performance and quality across standardized indicators."
+  },
+  {
+    "id": 28,
+    "module": "Quality & Operations",
+    "module_id": "quality",
+    "question": "What is 'Credentialing' in the context of network management?",
+    "options": [
+      "Issuing ID cards to new members",
+      "Verifying a provider's licensure, education, training, and disciplinary history before contracting",
+      "Calculating premium rates for employer groups",
+      "Approving prior authorization for procedures"
+    ],
+    "answer": 1,
+    "difficulty": "Medium",
+    "explanation": "Credentialing is the process of verifying a provider's qualifications — including licensure, professional liability history, medical education, training, and disciplinary history — before allowing them into the network."
+  },
+  {
+    "id": 29,
+    "module": "Quality & Operations",
+    "module_id": "quality",
+    "question": "How often must providers typically undergo re-credentialing for continuous monitoring?",
+    "options": [
+      "Every 6 months",
+      "Every year",
+      "Once every 2 or 3 years",
+      "Only when their license is renewed"
+    ],
+    "answer": 2,
+    "difficulty": "Medium",
+    "explanation": "Re-credentialing for continuous monitoring occurs once every 2 or 3 years, ensuring providers maintain their qualifications and comply with network standards."
+  },
+  {
+    "id": 30,
+    "module": "Quality & Operations",
+    "module_id": "quality",
+    "question": "What is 'Disease Management' in utilization management?",
+    "options": [
+      "A program to prevent infectious disease outbreaks",
+      "An IT system for tracking member diagnoses",
+      "A coordinated system of preventive, diagnostic, and therapeutic care over an extended period for chronic conditions",
+      "A pharmacy benefit for managing prescriptions"
+    ],
+    "answer": 2,
+    "difficulty": "Hard",
+    "explanation": "Disease Management focuses on comprehensive, coordinated care over an extended period — not just individual episodes — using preventive, diagnostic, and therapeutic measures to manage chronic conditions effectively."
+  }
+]

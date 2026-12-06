@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }} Quiz — Healthcare Quest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+
+    <!-- Module breadcrumb -->
+    <div class="d-flex align-items-center mb-3">
+      <a href="/modules" class="text-decoration-none text-muted me-2">
+        <i class="bi bi-arrow-left me-1"></i>Modules
+      </a>
+      <span class="text-muted">/</span>
+      <span class="ms-2 fw-semibold text-{{ module.color }}">{{ module.name }}</span>
+    </div>
+
+    <!-- Difficulty badge -->
+    <div class="mb-3">
+      {% if question.difficulty == "Easy" %}
+        <span class="badge bg-success">Easy</span>
+      {% elif question.difficulty == "Medium" %}
+        <span class="badge bg-warning text-dark">Medium</span>
+      {% else %}
+        <span class="badge bg-danger">Hard</span>
+      {% endif %}
+      <span class="text-muted ms-2 small">+10 XP for a correct answer</span>
+    </div>
+
+    <!-- Question card -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-4">{{ question.question }}</h4>
+
+        <!-- Answer form — clicking an option auto-submits -->
+        <form id="quizForm" action="/submit" method="post">
+          <input type="hidden" name="question_id" value="{{ question.id }}" />
+          <input type="hidden" name="module_id"   value="{{ question.module_id }}" />
+          <input type="hidden" name="selected"    id="selectedInput" value="" />
+
+          <div class="d-flex flex-column gap-3" id="optionList">
+            {% for option in question.options %}
+            <button
+              type="button"
+              class="option-btn"
+              data-index="{{ loop.index0 }}"
+            >
+              <span class="fw-bold me-2">{{ ['A', 'B', 'C', 'D'][loop.index0] }}.</span>
+              {{ option }}
+            </button>
+            {% endfor %}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- XP reminder -->
+    <div class="text-center text-muted small">
+      <i class="bi bi-lightning-charge-fill text-warning"></i>
+      You have <strong>{{ user.xp }} XP</strong> so far. Keep going!
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // We use a delegated click listener on the container instead of inline
+  // onclick attributes. Inline onclick with Jinja loop variables causes
+  // JS linter errors because the linter cannot parse Jinja syntax.
+  document.getElementById('optionList').addEventListener('click', function(event) {
+    const btn = event.target.closest('.option-btn');
+    if (!btn) return;
+
+    const index = parseInt(btn.dataset.index, 10);
+
+    // Visually highlight the selected button
+    document.querySelectorAll('.option-btn').forEach(function(b) {
+      b.style.borderColor = '#dee2e6';
+      b.style.background  = '#fff';
+    });
+    btn.style.borderColor = '#6c63ff';
+    btn.style.background  = '#f4f3ff';
+
+    // Set the hidden input and submit after a short delay so the user sees the highlight
+    document.getElementById('selectedInput').value = index;
+    setTimeout(function() {
+      document.getElementById('quizForm').submit();
+    }, 300);
+  });
+</script>
+{% endblock %}
