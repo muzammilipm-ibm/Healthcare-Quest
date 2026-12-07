@@ -36,18 +36,19 @@ def dashboard(request: Request):
     # We need: module name, questions attempted, questions correct
     module_stats = []
     for m in MODULES:
-        attempted = conn.execute(
-            "SELECT COUNT(*) FROM quiz_attempts WHERE user_id=? AND module_id=?",
+        # attempted/correct = distinct questions (progress); attempts/correct_attempts include retries (accuracy)
+        attempted, attempts = conn.execute(
+            "SELECT COUNT(DISTINCT question_id), COUNT(*) FROM quiz_attempts WHERE user_id=? AND module_id=?",
             (user_id, m["id"])
-        ).fetchone()[0]
-        correct = conn.execute(
-            "SELECT COUNT(*) FROM quiz_attempts WHERE user_id=? AND module_id=? AND is_correct=1",
+        ).fetchone()
+        correct, correct_attempts = conn.execute(
+            "SELECT COUNT(DISTINCT question_id), COUNT(*) FROM quiz_attempts WHERE user_id=? AND module_id=? AND is_correct=1",
             (user_id, m["id"])
-        ).fetchone()[0]
+        ).fetchone()
         total_q = conn.execute(
             "SELECT COUNT(*) FROM questions WHERE module_id=?", (m["id"],)
         ).fetchone()[0]
-        accuracy = round((correct / attempted * 100), 1) if attempted > 0 else 0
+        accuracy = round((correct_attempts / attempts * 100), 1) if attempts > 0 else 0
         module_stats.append({
             "name": m["name"],
             "id": m["id"],

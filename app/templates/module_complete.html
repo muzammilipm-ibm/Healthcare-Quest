@@ -40,6 +40,11 @@
       {% endif %}
 
       <div class="d-flex flex-column gap-2 mt-3">
+        {% if missed > 0 %}
+        <a href="/quiz/{{ module.id }}?retry=1" class="btn btn-warning btn-lg">
+          <i class="bi bi-arrow-repeat me-1"></i>Retry {{ missed }} Missed Question{{ 's' if missed > 1 else '' }}
+        </a>
+        {% endif %}
         <a href="/modules" class="btn btn-primary btn-lg">
           <i class="bi bi-grid me-1"></i>Back to Modules
         </a>

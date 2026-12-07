@@ -6,6 +6,7 @@ Handles:
   POST /start          -> create/lookup user, store in cookie, redirect to modules
   GET  /modules        -> module selection screen
   GET  /quiz/{module_id} -> serve questions for a module one at a time
+                            (?retry=1 re-serves only questions never answered correctly)
   POST /submit         -> score an answer, award XP, check badges
   GET  /result         -> show answer feedback (correct/wrong + explanation)
 """
@@ -47,6 +48,22 @@ def _get_user(user_id: int) -> dict | None:
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+# Questions the user has attempted in a module but never answered correctly.
+MISSED_SQL = """
+    SELECT * FROM questions
+    WHERE module_id = :m
+      AND id IN (SELECT question_id FROM quiz_attempts WHERE user_id = :u AND module_id = :m)
+      AND id NOT IN (SELECT question_id FROM quiz_attempts
+                     WHERE user_id = :u AND module_id = :m AND is_correct = 1)
+"""
+
+
+def _missed_count(conn, user_id: int, module_id: str) -> int:
+    return conn.execute(
+        f"SELECT COUNT(*) FROM ({MISSED_SQL})", {"u": user_id, "m": module_id}
+    ).fetchone()[0]
 
 
 # ── Landing page ──────────────────────────────────────────────────────────────
@@ -104,10 +121,13 @@ def modules_page(request: Request):
             (user_id, m["id"])
         ).fetchone()[0]
         correct = conn.execute(
-            "SELECT COUNT(*) FROM quiz_attempts WHERE user_id = ? AND module_id = ? AND is_correct = 1",
+            "SELECT COUNT(DISTINCT question_id) FROM quiz_attempts WHERE user_id = ? AND module_id = ? AND is_correct = 1",
             (user_id, m["id"])
         ).fetchone()[0]
-        module_progress[m["id"]] = {"total": total, "attempted": attempted, "correct": correct}
+        module_progress[m["id"]] = {
+            "total": total, "attempted": attempted, "correct": correct,
+            "missed": _missed_count(conn, user_id, m["id"]),
+        }
     conn.close()
 
     return templates.TemplateResponse("modules.html", {
@@ -121,7 +141,7 @@ def modules_page(request: Request):
 # ── Quiz (one question at a time) ─────────────────────────────────────────────
 
 @router.get("/quiz/{module_id}", response_class=HTMLResponse)
-def quiz(request: Request, module_id: str):
+def quiz(request: Request, module_id: str, retry: int = 0):
     user_id = _get_user_id(request)
     if not user_id:
         return RedirectResponse("/")
@@ -131,25 +151,18 @@ def quiz(request: Request, module_id: str):
         return RedirectResponse("/modules")
 
     conn = get_connection()
-    # Get questions the user hasn't answered yet in this module
-    answered_ids = [
-        row[0] for row in conn.execute(
-            "SELECT question_id FROM quiz_attempts WHERE user_id = ? AND module_id = ?",
-            (user_id, module_id)
-        ).fetchall()
-    ]
-    if answered_ids:
-        placeholders = ",".join("?" * len(answered_ids))
-        question_row = conn.execute(
-            f"SELECT * FROM questions WHERE module_id = ? AND id NOT IN ({placeholders}) ORDER BY RANDOM() LIMIT 1",
-            [module_id] + answered_ids
-        ).fetchone()
+    params = {"u": user_id, "m": module_id}
+    if retry:
+        # Retry mode: only questions attempted but never answered correctly
+        sql = MISSED_SQL
     else:
-        question_row = conn.execute(
-            "SELECT * FROM questions WHERE module_id = ? ORDER BY RANDOM() LIMIT 1",
-            (module_id,)
-        ).fetchone()
-
+        # Normal mode: questions the user hasn't answered yet in this module
+        sql = """
+            SELECT * FROM questions
+            WHERE module_id = :m
+              AND id NOT IN (SELECT question_id FROM quiz_attempts WHERE user_id = :u AND module_id = :m)
+        """
+    question_row = conn.execute(f"{sql} ORDER BY RANDOM() LIMIT 1", params).fetchone()
     conn.close()
 
     if not question_row:
@@ -165,6 +178,7 @@ def quiz(request: Request, module_id: str):
         "user": user,
         "module": module,
         "question": question,
+        "retry": retry,
     })
 
 
@@ -176,6 +190,7 @@ def submit(
     question_id: int = Form(...),
     module_id: str = Form(...),
     selected: int = Form(...),
+    retry: int = Form(0),
 ):
     user_id = _get_user_id(request)
     if not user_id:
@@ -184,7 +199,12 @@ def submit(
     conn = get_connection()
     q = conn.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
     is_correct = 1 if selected == q["answer"] else 0
-    xp_earned = XP_PER_CORRECT if is_correct else 0
+    # XP only for the first correct answer to a question (prevents farming via retry/resubmit)
+    already_correct = conn.execute(
+        "SELECT 1 FROM quiz_attempts WHERE user_id = ? AND question_id = ? AND is_correct = 1",
+        (user_id, question_id)
+    ).fetchone()
+    xp_earned = XP_PER_CORRECT if is_correct and not already_correct else 0
 
     # Record the attempt
     conn.execute("""
@@ -200,7 +220,7 @@ def submit(
 
     # Check and award badges
     total_correct = conn.execute(
-        "SELECT COUNT(*) FROM quiz_attempts WHERE user_id = ? AND is_correct = 1", (user_id,)
+        "SELECT COUNT(DISTINCT question_id) FROM quiz_attempts WHERE user_id = ? AND is_correct = 1", (user_id,)
     ).fetchone()[0]
     new_badges = gamification.check_badges(conn, user_id, total_correct, module_id)
 
@@ -216,6 +236,7 @@ def submit(
         "is_correct": is_correct,
         "xp_earned": xp_earned,
         "new_badges": ",".join(new_badges) if new_badges else "",
+        "retry": retry,
     })
     return RedirectResponse(f"/result?{params}", status_code=302)
 
@@ -231,6 +252,7 @@ def result(
     is_correct: int,
     xp_earned: int,
     new_badges: str = "",
+    retry: int = 0,
 ):
     user_id = _get_user_id(request)
     if not user_id:
@@ -254,6 +276,7 @@ def result(
         "is_correct": bool(is_correct),
         "xp_earned": xp_earned,
         "badges_earned": badges_earned,
+        "retry": retry,
     })
 
 
@@ -269,12 +292,13 @@ def module_complete(request: Request, module_id: str):
 
     conn = get_connection()
     correct = conn.execute(
-        "SELECT COUNT(*) FROM quiz_attempts WHERE user_id=? AND module_id=? AND is_correct=1",
+        "SELECT COUNT(DISTINCT question_id) FROM quiz_attempts WHERE user_id=? AND module_id=? AND is_correct=1",
         (user_id, module_id)
     ).fetchone()[0]
     total = conn.execute(
         "SELECT COUNT(*) FROM questions WHERE module_id=?", (module_id,)
     ).fetchone()[0]
+    missed = _missed_count(conn, user_id, module_id)
     conn.close()
 
     return templates.TemplateResponse("module_complete.html", {
@@ -283,6 +307,7 @@ def module_complete(request: Request, module_id: str):
         "module": module,
         "correct": correct,
         "total": total,
+        "missed": missed,
     })
 
 

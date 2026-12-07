@@ -4,7 +4,7 @@ Complete answer key for all 30 questions in `data/questions.json`, organized by 
 
 > `answer` in the JSON is a **0-based index** into the `options` array. Correct answer text is shown in **bold** below.
 >
-> **Badge note:** answering all 30 correctly earns Bronze, Silver, and all 5 module badges. Gold (40 correct) is currently not attainable with this 30-question bank, since each question is served only once per user.
+> **Badge note:** answering all 30 correctly (first try or via retry mode) earns Bronze, Silver, and all 5 module badges. Gold (40 correct) is currently not attainable with this 30-question bank, since correct answers count once per distinct question.
 
 ---
 

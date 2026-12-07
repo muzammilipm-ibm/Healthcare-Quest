@@ -64,9 +64,15 @@
             <div class="alert alert-success py-2 mb-2 text-center">
               <i class="bi bi-check-circle-fill me-1"></i> Module Complete!
             </div>
-            <a href="/quiz/{{ module.id }}" class="btn btn-outline-{{ module.color }} w-100">
-              <i class="bi bi-arrow-repeat me-1"></i>Retake
+            {% if prog.missed > 0 %}
+            <a href="/quiz/{{ module.id }}?retry=1" class="btn btn-outline-{{ module.color }} w-100">
+              <i class="bi bi-arrow-repeat me-1"></i>Retry {{ prog.missed }} Missed
             </a>
+            {% else %}
+            <a href="/module_complete/{{ module.id }}" class="btn btn-outline-{{ module.color }} w-100">
+              <i class="bi bi-trophy me-1"></i>View Results
+            </a>
+            {% endif %}
           {% elif prog.attempted > 0 %}
             <a href="/quiz/{{ module.id }}" class="btn btn-{{ module.color }} w-100">
               <i class="bi bi-arrow-right-circle me-1"></i>Continue

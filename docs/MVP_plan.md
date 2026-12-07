@@ -312,11 +312,11 @@ Module badge names differ from plan: HIPAA Expert, Claims Champion, Care Navigat
 
 Gaps found:
 
-⚠ Gold badge (40 correct) is unreachable — only 30 questions exist and each is served once per user.
+⚠ Gold badge (40 correct) is unreachable — only 30 questions exist and correct answers count once per distinct question.
 
-⚠ Module badges require 6/6 correct on first attempt — a single miss permanently blocks that badge (no retry).
+Options: add 10+ questions (closer to the 50+ target) or lower Gold to 30.
 
-Options: add 10+ questions (closer to the 50+ target), lower Gold to 30, or implement retry mode for wrong answers.
+✅ Fixed: module badges used to require 6/6 on the first attempt. Retry mode (/quiz/{module_id}?retry=1) now re-serves missed questions; XP is awarded only on the first correct answer per question. The old "Retake" button, which just redirected to the completion page, was replaced by "Retry N Missed" / "View Results".
 
 Reference files:
 

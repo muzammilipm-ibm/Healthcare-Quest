@@ -15,6 +15,9 @@ Badge triggers (based on total correct answers across all modules):
   Silver  = 20 correct answers
   Gold    = 40 correct answers
 
+Correct answers are counted per distinct question, so retrying a missed
+question can complete a module but cannot inflate the totals.
+
 Module-completion badges (awarded when all 6 questions in a module are correct):
   "HIPAA Expert"       - hipaa module complete
   "Claims Champion"    - claims module complete
@@ -101,7 +104,7 @@ def check_badges(
 
     # ── Module-completion badge ─────────────────────────────────────────────
     module_correct = conn.execute(
-        "SELECT COUNT(*) FROM quiz_attempts WHERE user_id=? AND module_id=? AND is_correct=1",
+        "SELECT COUNT(DISTINCT question_id) FROM quiz_attempts WHERE user_id=? AND module_id=? AND is_correct=1",
         (user_id, module_id)
     ).fetchone()[0]
 
